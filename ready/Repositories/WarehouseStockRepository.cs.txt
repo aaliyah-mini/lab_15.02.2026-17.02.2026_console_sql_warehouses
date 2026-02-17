@@ -1,0 +1,65 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+using Npgsql; // ++
+using lec_150226_console.Models; // ++
+using lec_150226_console.Interfaces; // ++
+
+
+namespace lec_150226_console.Repositories
+{
+    public class WarehouseStockRepository : IWarehouseStockRepository
+    {
+        public void AddStock(int warehouseId, int productId, int quantity, int reservedQuantity)  
+        {
+            using var connection = Database.GetConnection();
+            using var command = new NpgsqlCommand("CALL add_warehouse_stock(@wId, @pId, @quantity, @rQuantity);", connection);
+
+            command.Parameters.AddWithValue("@wId", warehouseId);
+            command.Parameters.AddWithValue("@pId", productId);
+            command.Parameters.AddWithValue("@quantity", quantity);
+            command.Parameters.AddWithValue("@rQuantity", reservedQuantity);
+
+            command.ExecuteNonQuery();
+
+            Console.WriteLine("Остатки успешно добавлены");
+        }
+
+
+
+        public void StockIn(int warehouseId, int productId, int quantity)  
+        {
+            using var connection = Database.GetConnection();
+            using var command = new NpgsqlCommand("CALL stock_in(@wId, @pId, @qty);", connection);
+
+            command.Parameters.AddWithValue("@wId", warehouseId);
+            command.Parameters.AddWithValue("@pId", productId);
+            command.Parameters.AddWithValue("@qty", quantity);
+
+            command.ExecuteNonQuery();
+
+            Console.WriteLine($"Поступление товара выполнено. Количество: {quantity}");
+        }
+
+
+
+        public void StockOut(int warehouseId, int productId, int quantity)  
+        {
+            using var connection = Database.GetConnection();
+            using var command = new NpgsqlCommand("CALL stock_out(@wId, @pId, @qty);", connection);
+
+            command.Parameters.AddWithValue("@wId", warehouseId);
+            command.Parameters.AddWithValue("@pId", productId);
+            command.Parameters.AddWithValue("@qty", quantity);
+
+            command.ExecuteNonQuery();
+
+            Console.WriteLine($"Списание товара выполнено. Количество: {quantity}");
+        }
+
+
+    }
+}

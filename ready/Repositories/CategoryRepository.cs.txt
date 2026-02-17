@@ -1,0 +1,35 @@
+using lec_150226_console.Interfaces; // ++
+using lec_150226_console.Models; // ++
+using Npgsql; // ++
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+
+namespace lec_150226_console.Repositories
+{
+    public class CategoryRepository : ICategoryRepository
+    {
+        public void AddCategory(string name, int? parentId)  
+        {
+            using var connection = Database.GetConnection();
+            using var command = new NpgsqlCommand("CALL add_category(@name, @parent_id);", connection);
+
+            command.Parameters.AddWithValue("@name", name);
+
+            if (parentId.HasValue)
+                command.Parameters.AddWithValue("@parent_id", parentId.Value);
+            else
+                command.Parameters.AddWithValue("@parent_id", DBNull.Value);
+
+            command.ExecuteNonQuery();
+
+            Console.WriteLine("Категория товара успешно добавлена");
+        }
+        
+
+
+    }
+}

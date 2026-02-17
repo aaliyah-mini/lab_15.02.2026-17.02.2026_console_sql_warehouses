@@ -1,0 +1,96 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+using Npgsql; // ++
+using lec_150226_console.Models; // ++
+using lec_150226_console.Interfaces; // ++
+
+
+namespace lec_150226_console.Repositories
+{
+    public class ProductRepository : IProductRepository
+    {
+        public void AddProduct(string sku, string name, string description, int categoryId,
+                               decimal price, decimal weight, string dimensions)  
+        {
+            using var connection = Database.GetConnection();
+            using var command = new NpgsqlCommand("CALL add_product(@sku, @name, @desc, @cat, @price, @weight, @dim);", connection);
+
+            command.Parameters.AddWithValue("@sku", sku);
+            command.Parameters.AddWithValue("@name", name);
+            command.Parameters.AddWithValue("@desc", description ?? "");
+            command.Parameters.AddWithValue("@cat", categoryId);
+            command.Parameters.AddWithValue("@price", price);
+            command.Parameters.AddWithValue("@weight", weight);
+            command.Parameters.AddWithValue("@dim", dimensions ?? "");
+
+            command.ExecuteNonQuery();
+
+            Console.WriteLine("Товар успешно добавлен");
+        }
+
+
+        public void UpdateProductPrice(int productId, decimal newPrice)  
+        {
+            using var connection = Database.GetConnection();
+            using var command = new NpgsqlCommand("CALL update_product_price(@id, @new);", connection);
+
+            command.Parameters.AddWithValue("@id", productId);
+            command.Parameters.AddWithValue("@new", newPrice);
+
+            command.ExecuteNonQuery();
+
+            Console.WriteLine("Цена товара успешно обновлена");
+        }
+
+
+        public void DeactivateProduct(int productId)  
+        {
+            using var connection = Database.GetConnection();
+            using var command = new NpgsqlCommand("CALL deactivate_product(@id);", connection);
+
+            command.Parameters.AddWithValue("@id", productId);
+
+            command.ExecuteNonQuery();
+
+            Console.WriteLine("Товар деактивирован");
+        }
+
+
+        public List<InventoryItem> GetInventory()
+        {
+            var inventory = new List<InventoryItem>();
+
+            using var connection = Database.GetConnection();
+            using var command = new NpgsqlCommand("SELECT * FROM get_inventory();", connection);
+
+            using var reader = command.ExecuteReader();
+
+            while (reader.Read())
+            {
+                inventory.Add(new InventoryItem
+                {
+                    Number = Convert.ToInt64(reader["number"]),
+                    Product = reader["product"].ToString(),
+                    Sku = reader["sku"].ToString(),
+                    Category = reader["category"].ToString(),
+                    Warehouse = reader["warehouse"].ToString(),
+                    Oct = Convert.ToInt32(reader["oct"]),
+                    Rezerv = Convert.ToInt32(reader["rezerv"]),
+                    Dostupno = Convert.ToInt32(reader["dostupno"]),
+                    UnitPrice = Convert.ToDecimal(reader["unit_price"]),
+                    AllPrice = Convert.ToDecimal(reader["all_price"])
+                });
+            }
+
+            Console.WriteLine($"Получено {inventory.Count} записей инвентаризации");
+            return inventory;
+        }
+
+
+
+    }
+}

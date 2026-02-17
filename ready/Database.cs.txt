@@ -1,0 +1,33 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+using Npgsql; // ++
+
+
+namespace lec_150226_console
+{
+    public static class Database
+    {
+        private const string ConnectionString = "Host=46.191.235.28;Port=5432;Username=elrond1973gate;" +
+            "Password=lord1=of9=the7=rings3;Database=aliyahdb";
+
+        public static NpgsqlConnection GetConnection()
+        {
+            try
+            {
+                var connection = new NpgsqlConnection(ConnectionString);
+                connection.Open();
+                return connection;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Возникла ошибка при подключении к базе данных aliyahdb! \nОшибка: " + ex.Message);
+            }
+        }
+
+
+    }
+}

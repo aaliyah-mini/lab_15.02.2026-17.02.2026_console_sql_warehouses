@@ -1,0 +1,59 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+using Npgsql; // ++
+using lec_150226_console.Models; // ++
+using lec_150226_console.Interfaces; // ++
+
+
+namespace lec_150226_console.Repositories
+{
+    public class WarehouseRepository : IWarehouseRepository
+    {
+        public void AddWarehouse(string code, string name, string address)  
+        {
+            using var connection = Database.GetConnection();
+            using var command = new NpgsqlCommand("CALL add_warehouse(@code, @name, @address);", connection);
+
+            command.Parameters.AddWithValue("@code", code);
+            command.Parameters.AddWithValue("@name", name);
+            command.Parameters.AddWithValue("@address", address ?? "");
+
+            command.ExecuteNonQuery();
+
+            Console.WriteLine("Склад успешно добавлен");
+        }
+
+        
+
+        public Warehouse GetWarehouseById(int id) 
+        {
+            using var connection = Database.GetConnection();
+            using var command = new NpgsqlCommand("SELECT * FROM get_warehouse_by_id(@id);", connection);
+
+            command.Parameters.AddWithValue("@id", id);
+
+            using var reader = command.ExecuteReader();
+
+            if (reader.Read())
+            {
+                return new Warehouse
+                {
+                    Id = Convert.ToInt32(reader["w_id"]),
+                    Code = reader["code"].ToString(),
+                    Name = reader["name"].ToString(),
+                    Address = reader["address"] == DBNull.Value ? "" : reader["address"].ToString(),
+                    IsActive = Convert.ToBoolean(reader["is_active"])
+                };
+            }
+
+            Console.WriteLine("Склад не найден");
+            return null;
+        }
+
+
+    }
+}

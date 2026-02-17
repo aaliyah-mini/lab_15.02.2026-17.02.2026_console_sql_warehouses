@@ -1,0 +1,418 @@
+using System;
+using System.Collections.Generic;
+
+using lec_150226_console.Interfaces;
+using lec_150226_console.Models;
+using lec_150226_console.Repositories;
+
+
+namespace lec_150226_console
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
+            Console.InputEncoding = System.Text.Encoding.UTF8;
+
+            while (true)
+            {
+                try
+                {
+                    Console.Clear();
+                    Console.WriteLine("=====================================");
+                    Console.WriteLine("    СКЛАДСКОЙ УЧЕТ - ГЛАВНОЕ МЕНЮ    ");
+                    Console.WriteLine("=====================================");
+                    Console.WriteLine("1. Управление товарами");
+                    Console.WriteLine("2. Управление складами");
+                    Console.WriteLine("3. Управление категориями");
+                    Console.WriteLine("4. Работа с остатками");
+                    Console.WriteLine("5. Просмотр инвентаря");
+                    Console.WriteLine("0. Выход");
+                    Console.WriteLine("=====================================");
+                    Console.Write("Выберите пункт меню: ");
+
+                    string choice = Console.ReadLine();
+
+                    switch (choice)
+                    {
+                        case "1":
+                            ManageProducts(); 
+                            break;
+                        case "2":
+                            ManageWarehouses(); 
+                            break;
+                        case "3":
+                            ManageCategories(); 
+                            break;
+                        case "4":
+                            ManageStocks();
+                            break;
+                        case "5":
+                            ViewInventory();
+                            break;
+                        case "0":
+                            Console.WriteLine("Выход из программы!");
+                            return;
+                        default:
+                            Console.WriteLine("Неверный выбор. Нажмите любую клавишу...");
+                            Console.ReadKey();
+                            break;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Ошибка: {ex.Message}");
+                    Console.WriteLine("Нажмите любую клавишу...");
+                    Console.ReadKey();
+                }
+            }
+        }
+
+        static void ManageProducts()
+        {
+            IProductRepository productRepo = new ProductRepository();
+
+            while (true)
+            {
+                Console.Clear();
+                Console.WriteLine("=====================================");
+                Console.WriteLine("        УПРАВЛЕНИЕ ТОВАРАМИ         ");
+                Console.WriteLine("=====================================");
+                Console.WriteLine("1. Добавить товар");
+                Console.WriteLine("2. Изменить цену товара");
+                Console.WriteLine("3. Деактивировать товар");
+                Console.WriteLine("0. Назад в главное меню");
+                Console.WriteLine("=====================================");
+                Console.Write("Выберите пункт (введите номер операции): ");
+
+                string choice = Console.ReadLine();
+
+                switch (choice)
+                {
+                    case "1":
+                        Console.Write("Введите артикул (SKU): ");
+                        string sku = Console.ReadLine();
+
+                        Console.Write("Введите название товара: ");
+                        string name = Console.ReadLine();
+
+                        Console.Write("Введите описание: ");
+                        string desc = Console.ReadLine();
+
+                        Console.Write("Введите ID категории: ");
+                        int catId = int.Parse(Console.ReadLine());
+
+                        Console.Write("Введите цену: ");
+                        decimal price = decimal.Parse(Console.ReadLine());
+
+                        Console.Write("Введите вес: ");
+                        decimal weight = decimal.Parse(Console.ReadLine());
+
+                        Console.Write("Введите размеры: ");
+                        string dimensions = Console.ReadLine();
+
+                        productRepo.AddProduct(sku, name, desc, catId, price, weight, dimensions);
+                        break;
+
+                    case "2":
+                        Console.Write("Введите ID товара: ");
+                        int prodId = int.Parse(Console.ReadLine());
+
+                        Console.Write("Введите новую цену: ");
+                        decimal newPrice = decimal.Parse(Console.ReadLine());
+
+                        productRepo.UpdateProductPrice(prodId, newPrice);
+                        break;
+
+                    case "3":
+                        Console.Write("Введите ID товара: ");
+                        int deactId = int.Parse(Console.ReadLine());
+
+                        Console.Write("Деактивировать товар? (y/n): ");
+                        if (Console.ReadLine().ToLower() == "y")
+                        {
+                            productRepo.DeactivateProduct(deactId);
+                        }
+                        break;
+
+                    case "0":
+                        return;
+
+                    default:
+                        Console.WriteLine("Неверный выбор");
+                        break;
+                }
+
+                Console.WriteLine("\nНажмите любую клавишу...");
+                Console.ReadKey();
+            }
+        }
+
+        static void ManageWarehouses()
+        {
+            IWarehouseRepository warehouseRepo = new WarehouseRepository();
+
+            while (true)
+            {
+                Console.Clear();
+                Console.WriteLine("=====================================");
+                Console.WriteLine("        УПРАВЛЕНИЕ СКЛАДАМИ         ");
+                Console.WriteLine("=====================================");
+                Console.WriteLine("1. Добавить склад");
+                Console.WriteLine("2. Найти склад по ID");
+                Console.WriteLine("0. Назад в главное меню");
+                Console.WriteLine("=====================================");
+                Console.Write("Выберите пункт (введите номер операции): ");
+
+                string choice = Console.ReadLine();
+
+                switch (choice)
+                {
+                    case "1":
+                        Console.Write("Введите код склада: ");
+                        string code = Console.ReadLine();
+
+                        Console.Write("Введите название склада: ");
+                        string name = Console.ReadLine();
+
+                        Console.Write("Введите адрес склада: ");
+                        string address = Console.ReadLine();
+
+                        warehouseRepo.AddWarehouse(code, name, address);
+                        break;
+
+                    case "2":
+                        Console.Write("Введите ID склада: ");
+                        int searchId = int.Parse(Console.ReadLine());
+
+                        Warehouse foundWarehouse = warehouseRepo.GetWarehouseById(searchId);
+                        if (foundWarehouse != null)
+                        {
+                            Console.WriteLine($"ID: {foundWarehouse.Id}");
+                            Console.WriteLine($"Код: {foundWarehouse.Code}");
+                            Console.WriteLine($"Название: {foundWarehouse.Name}");
+                            Console.WriteLine($"Адрес: {foundWarehouse.Address}");
+                            Console.WriteLine($"Активен: {foundWarehouse.IsActive}");
+                        }
+                        else
+                        {
+                            Console.WriteLine("Склад не найден");
+                        }
+                        break;
+
+                    case "0":
+                        return;
+
+                    default:
+                        Console.WriteLine("Неверный выбор");
+                        break;
+                }
+
+                Console.WriteLine("\nНажмите любую клавишу...");
+                Console.ReadKey();
+            }
+        }
+
+        static void ManageCategories()
+        {
+            ICategoryRepository categoryRepo = new CategoryRepository();
+
+            while (true)
+            {
+                Console.Clear();
+                Console.WriteLine("=====================================");
+                Console.WriteLine("       УПРАВЛЕНИЕ КАТЕГОРИЯМИ       ");
+                Console.WriteLine("=====================================");
+                Console.WriteLine("1. Добавить категорию");
+                Console.WriteLine("0. Назад в главное меню");
+                Console.WriteLine("=====================================");
+                Console.Write("Выберите пункт (введите номер операции): ");
+
+                string choice = Console.ReadLine();
+
+                switch (choice)
+                {
+                    case "1":
+                        Console.Write("Введите название категории: ");
+                        string name = Console.ReadLine();
+
+                        Console.Write("Введите ID родительской категории (Enter - если нет): ");
+                        string parentInput = Console.ReadLine();
+                        int? parentId = null;
+                        if (!string.IsNullOrWhiteSpace(parentInput))
+                        {
+                            parentId = int.Parse(parentInput);
+                        }
+
+                        categoryRepo.AddCategory(name, parentId);
+                        break;
+
+                    case "0":
+                        return;
+
+                    default:
+                        Console.WriteLine("Неверный выбор");
+                        break;
+                }
+
+                Console.WriteLine("\nНажмите любую клавишу...");
+                Console.ReadKey();
+            }
+        }
+
+        static void ManageStocks()
+        {
+            IWarehouseStockRepository stockRepo = new WarehouseStockRepository();
+            IWarehouseRepository warehouseRepo = new WarehouseRepository();
+
+            while (true)
+            {
+                Console.Clear();
+                Console.WriteLine("=====================================");
+                Console.WriteLine("         РАБОТА С ОСТАТКАМИ         ");
+                Console.WriteLine("=====================================");
+                Console.WriteLine("1. Приход товара (Stock In)");
+                Console.WriteLine("2. Расход товара (Stock Out)");
+                Console.WriteLine("3. Добавить начальные остатки");
+                Console.WriteLine("0. Назад в главное меню");
+                Console.WriteLine("=====================================");
+                Console.Write("Выберите пункт (введите номер операции): ");
+
+                string choice = Console.ReadLine();
+
+                switch (choice)
+                {
+                    case "1":
+                        Console.Write("Введите ID склада: ");
+                        int inWarehouseId = int.Parse(Console.ReadLine());
+
+                        // проверка существует ли склад
+                        Warehouse inWarehouse = warehouseRepo.GetWarehouseById(inWarehouseId);
+                        if (inWarehouse == null)
+                        {
+                            Console.WriteLine("Склад не найден");
+                            break;
+                        }
+
+                        Console.Write("Введите ID товара: ");
+                        int inProductId = int.Parse(Console.ReadLine());
+
+                        Console.Write("Введите количество: ");
+                        int inQuantity = int.Parse(Console.ReadLine());
+
+                        stockRepo.StockIn(inWarehouseId, inProductId, inQuantity);
+                        break;
+
+                    case "2":
+                        Console.Write("Введите ID склада: ");
+                        int outWarehouseId = int.Parse(Console.ReadLine());
+
+                        // проверка существует ли склад
+                        Warehouse outWarehouse = warehouseRepo.GetWarehouseById(outWarehouseId);
+                        if (outWarehouse == null)
+                        {
+                            Console.WriteLine("Склад не найден");
+                            break;
+                        }
+
+                        Console.Write("Введите ID товара: ");
+                        int outProductId = int.Parse(Console.ReadLine());
+
+                        Console.Write("Введите количество для списания: ");
+                        int outQuantity = int.Parse(Console.ReadLine());
+
+                        stockRepo.StockOut(outWarehouseId, outProductId, outQuantity);
+                        break;
+
+                    case "3":
+                        Console.Write("Введите ID склада: ");
+                        int addWarehouseId = int.Parse(Console.ReadLine());
+
+                        // проверка существует ли склад
+                        Warehouse addWarehouse = warehouseRepo.GetWarehouseById(addWarehouseId);
+                        if (addWarehouse == null)
+                        {
+                            Console.WriteLine("Склад не найден");
+                            break;
+                        }
+
+                        Console.Write("Введите ID товара: ");
+                        int addProductId = int.Parse(Console.ReadLine());
+
+                        Console.Write("Введите количество: ");
+                        int addQuantity = int.Parse(Console.ReadLine());
+
+                        Console.Write("Введите резерв: ");
+                        int addReserved = int.Parse(Console.ReadLine());
+
+                        stockRepo.AddStock(addWarehouseId, addProductId, addQuantity, addReserved);
+                        break;
+
+                    case "0":
+                        return;
+
+                    default:
+                        Console.WriteLine("Неверный выбор");
+                        break;
+                }
+
+                Console.WriteLine("\nНажмите любую клавишу...");
+                Console.ReadKey();
+            }
+        }
+
+        static void ViewInventory()
+        {
+            IProductRepository productRepo = new ProductRepository();
+
+            Console.Clear();
+            Console.WriteLine("=====================================");
+            Console.WriteLine("     ОТЧЕТ ПО ИНВЕНТАРИЗАЦИИ          ");
+            Console.WriteLine("=====================================");
+
+            List<InventoryItem> inventory = productRepo.GetInventory();
+
+            if (inventory.Count == 0)
+            {
+                Console.WriteLine("Нет данных для отображения");
+            }
+            else
+            {
+                Console.WriteLine("\n{0,-4} {1,-20} {2,-10} {3,-15} {4,-15} {5,-8} {6,-8} {7,-8} {8,-12} {9,-12}",
+                    "№", "Товар", "Артикул", "Категория", "Склад", "Остаток", "Резерв", "Доступно", "Цена", "Сумма");
+                Console.WriteLine(new string('-', 130));
+
+                decimal totalSum = 0;
+                foreach (var item in inventory)
+                {
+                    Console.WriteLine("{0,-4} {1,-20} {2,-10} {3,-15} {4,-15} {5,-8} {6,-8} {7,-8} {8,-12:C2} {9,-12:C2}",
+                        item.Number,
+                        TruncateString(item.Product, 20),
+                        item.Sku,
+                        TruncateString(item.Category, 15),
+                        TruncateString(item.Warehouse, 15),
+                        item.Oct,
+                        item.Rezerv,
+                        item.Dostupno,
+                        item.UnitPrice,
+                        item.AllPrice);
+
+                    totalSum += item.AllPrice;
+                }
+
+                Console.WriteLine(new string('-', 130));
+                Console.WriteLine($"ИТОГО: {totalSum:C2}");
+            }
+
+            Console.WriteLine("\nНажмите любую клавишу для возврата в меню...");
+            Console.ReadKey();
+        }
+
+        static string TruncateString(string str, int maxLength)
+        {
+            if (string.IsNullOrEmpty(str)) return str;
+            return str.Length <= maxLength ? str : str.Substring(0, maxLength - 3) + "...";
+        }
+    }
+}

@@ -1,0 +1,21 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+using lec_150226_console.Models; // ++
+
+
+namespace lec_150226_console.Interfaces
+{
+    public interface IWarehouseStockRepository
+    {
+        void AddStock(int warehouseId, int productId, int quantity, int reservedQuantity); 
+        void StockIn(int warehouseId, int productId, int quantity); 
+        void StockOut(int warehouseId, int productId, int quantity); 
+
+
+    }
+}
+

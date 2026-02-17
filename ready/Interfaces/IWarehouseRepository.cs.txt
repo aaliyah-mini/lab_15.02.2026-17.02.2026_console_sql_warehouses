@@ -1,0 +1,19 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+using lec_150226_console.Models; // ++
+
+
+namespace lec_150226_console.Interfaces
+{
+    public interface IWarehouseRepository
+    {
+        void AddWarehouse(string code, string name, string address);
+        Warehouse GetWarehouseById(int id);
+
+
+    }
+}

@@ -1,0 +1,24 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+using lec_150226_console.Models; // ++
+
+
+namespace lec_150226_console.Interfaces
+{
+    public interface IProductRepository
+    {
+        void AddProduct(string sku, string name, string description, int categoryId,
+                        decimal price, decimal weight, string dimensions);
+        void UpdateProductPrice(int productId, decimal newPrice);
+        void DeactivateProduct(int productId);
+        List<InventoryItem> GetInventory();
+
+
+    }
+}
+
+

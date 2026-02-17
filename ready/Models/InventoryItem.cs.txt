@@ -1,0 +1,23 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace lec_150226_console.Models
+{
+    public class InventoryItem
+    {
+        public long Number { get; set; }
+        public string Product { get; set; }
+        public string Sku { get; set; }
+        public string Category { get; set; }
+        public string Warehouse { get; set; }
+        public int Oct { get; set; }
+        public int Rezerv { get; set; }
+        public int Dostupno { get; set; }
+        public decimal UnitPrice { get; set; }
+        public decimal AllPrice { get; set; }
+
+    }
+}
